@@ -4,6 +4,11 @@
 #define HISTORY_FILE "history.log"
 #define MAX_HISTORY 15
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+
 void add_to_history(const char *command);
 void trim_history();
 void display_history();

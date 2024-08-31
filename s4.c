@@ -137,47 +137,47 @@ void reveal(char *flags[], int flag_count, const char *path) {
     free(names);
 }
 
-int main() {
-    char input[1024];
-    char *command;
-    char *flag_tokens[10]; // Array to hold flag tokens
-    int flag_count = 0;
-    char *path = NULL;
+// int main() {
+//     char input[1024];
+//     char *command;
+//     char *flag_tokens[10]; // Array to hold flag tokens
+//     int flag_count = 0;
+//     char *path = NULL;
 
-    while (1) {
-        printf("shell$ ");
-        if (fgets(input, sizeof(input), stdin) == NULL) {
-            printf("Failed to read input\n");
-            continue;
-        }
-        input[strcspn(input, "\n")] = 0;
+//     while (1) {
+//         display();
+//         if (fgets(input, sizeof(input), stdin) == NULL) {
+//             printf("Failed to read input\n");
+//             continue;
+//         }
+//         input[strcspn(input, "\n")] = 0;
 
-        command = strtok(input, " ");
-        if (command == NULL) {
-            continue;
-        }
+//         command = strtok(input, " ");
+//         if (command == NULL) {
+//             continue;
+//         }
 
-        if (strcmp(command, "exit") == 0) {
-            break;
-        }
+//         if (strcmp(command, "exit") == 0) {
+//             break;
+//         }
 
-        if (strcmp(command, "reveal") == 0) {
-            // Reset flag tokens
-            flag_count = 0;
-            char *token = strtok(NULL, " ");
-            while (token != NULL && token[0] == '-') {
-                if (flag_count < sizeof(flag_tokens)/sizeof(flag_tokens[0])) {
-                    flag_tokens[flag_count++] = token;
-                }
-                token = strtok(NULL, " ");
-            }
-            path = token ? token : ".";
+//         if (strcmp(command, "reveal") == 0) {
+//             // Reset flag tokens
+//             flag_count = 0;
+//             char *token = strtok(NULL, " ");
+//             while (token != NULL && token[0] == '-') {
+//                 if (flag_count < sizeof(flag_tokens)/sizeof(flag_tokens[0])) {
+//                     flag_tokens[flag_count++] = token;
+//                 }
+//                 token = strtok(NULL, " ");
+//             }
+//             path = token ? token : ".";
 
-            reveal(flag_tokens, flag_count, path);
-        } else {
-            printf("Unknown command: %s\n", command);
-        }
-    }
+//             reveal(flag_tokens, flag_count, path);
+//         } else {
+//             printf("Unknown command: %s\n", command);
+//         }
+//     }
 
-    return 0;
-}
+//     return 0;
+// }

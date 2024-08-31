@@ -2,7 +2,6 @@
 #include "s1.h"
 
 void hop(const char *path) {
-    printf("hop START\n");
     static char previous_dir[PATH_MAX];
     char new_path[PATH_MAX];
     
@@ -70,12 +69,12 @@ void hop(const char *path) {
     printf("%s\n", cwd);
 }
 
-int main(){
-    char cmd[1024];
-    for(int i=0;i<5;i++){
-        scanf("%[^\n]",cmd);
-        getchar();
-    hop(cmd + strlen("hop "));
-    }
+// int main(){
+//     char cmd[1024];
+//     for(int i=0;i<5;i++){
+//         scanf("%[^\n]",cmd);
+//         getchar();
+//     hop(cmd + strlen("hop "));
+//     }
     
-}
+// }

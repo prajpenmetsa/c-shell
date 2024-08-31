@@ -54,28 +54,28 @@ void proclore(const char *pid_str) {
     printf("executable path: %s\n", exec_path);
 }
 
-int main() {
-    char input[1024];
+// int main() {
+//     char input[1024];
 
-    while (1) {
-        printf("shell$ ");
-        if (fgets(input, sizeof(input), stdin) == NULL) {
-            printf("Failed to read input\n");
-            continue;
-        }
-        input[strcspn(input, "\n")] = 0;
+//     while (1) {
+//         printf("shell$ ");
+//         if (fgets(input, sizeof(input), stdin) == NULL) {
+//             printf("Failed to read input\n");
+//             continue;
+//         }
+//         input[strcspn(input, "\n")] = 0;
 
-        if (strcmp(input, "exit") == 0) {
-            break;
-        }
+//         if (strcmp(input, "exit") == 0) {
+//             break;
+//         }
 
-        if (strncmp(input, "proclore", 8) == 0) {
-            char *pid_str = strtok(input + 9, " ");
-            proclore(pid_str);
-        } else {
-            printf("Unknown command: %s\n", input);
-        }
-    }
+//         if (strncmp(input, "proclore", 8) == 0) {
+//             char *pid_str = strtok(input + 9, " ");
+//             proclore(pid_str);
+//         } else {
+//             printf("Unknown command: %s\n", input);
+//         }
+//     }
 
-    return 0;
-}
+//     return 0;
+// }

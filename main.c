@@ -1,92 +1,133 @@
-#include "s.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include <sys/wait.h>
+#include <sys/utsname.h>
+#include <pwd.h>
+#include <grp.h>
+#include <time.h>
+#include <dirent.h>
+#include <sys/stat.h>
+#include <fcntl.h>
+#include <errno.h>
+#include <limits.h>
 
-void execute_command(char *command);
+// Include all necessary header files
+#include "s1.h"
+#include "s2.h"
+#include "s3.h"
+#include "s4.h"
+#include "s5.h"
+#include "s6.h"
+#include "s7.h"
+#include "s8.h"
+
+#define HISTORY_FILE "history.log"
+#define MAX_HISTORY 15
+
+// Function declarations
+void display();
+void display_split();
+void hop(const char *path);
+void reveal(char *flags[], int flag_count, const char *path);
+void log_command(const char *command);
+void purge_history();
+void execute_command_from_log(size_t index);
+void proclore(const char *pid_str);
+void seek(const char *target_name, const char *target_dir, int only_dirs, int only_files, int use_e_flag, int *count);
 
 int main() {
-   
-    char command[1024];
+    char input[1024];
+    char *command;
+    char *flag_tokens[10];
+    int flag_count = 0;
+    char *path = NULL;
 
     while (1) {
-        display();
-        
-        char cwd[PATH_MAX];
-        if (getcwd(cwd, sizeof(cwd)) == NULL) {
-            perror("getcwd");
-            exit(EXIT_FAILURE);
-        }
-
-        printf("%s$ ", cwd);
-
-        // Read command line
-        if (fgets(command, sizeof(command), stdin) == NULL) {
-            perror("fgets");
+        display(); // From s1.c
+        if (fgets(input, sizeof(input), stdin) == NULL) {
+            printf("Failed to read input\n");
             continue;
         }
-        printf("%s\n",command);
+        input[strcspn(input, "\n")] = 0;
 
-        // Remove trailing newline character
-        command[strcspn(command, "\n")] = '\0';
-
-        // Tokenize the command by ';' and '&'
-        char *command = strtok(command, ";");
-        while (command != NULL) {
-            char *sub_command = strtok(command, "&");
-            while (sub_command != NULL) {
-                // Trim spaces from the command
-                char *trimmed_command = strtok(sub_command, " \t");
-                printf("%s",trimmed_command);
-                if (trimmed_command != NULL) {
-                    // Handle the 'exit' command
-                    if (strcmp(trimmed_command, "exit") == 0) {
-                        exit(EXIT_SUCCESS);
-                    }
-                    
-                    // Handle the 'hop' command
-                    if (strncmp(trimmed_command, "hop ", 4) == 0) {
-                        printf("IN hop\n");
-                        hop(trimmed_command + 4); // Call hop with the argument after "hop "
-                    } else {
-                        // Execute other commands
-                        execute_command(trimmed_command);
-                    }
-                }
-                
-                sub_command = strtok(NULL, "&");
-            }
-            command = strtok(NULL, ";");
+        command = strtok(input, " ");
+        if (command == NULL) {
+            continue;
         }
+
+        if (strcmp(command, "exit") == 0) {
+            break;
+        }
+
+        if (strcmp(command, "reveal") == 0) {
+            // Handle reveal command (s4.c)
+            flag_count = 0;
+            char *token = strtok(NULL, " ");
+            while (token != NULL && token[0] == '-') {
+                if (flag_count < sizeof(flag_tokens)/sizeof(flag_tokens[0])) {
+                    flag_tokens[flag_count++] = token;
+                }
+                token = strtok(NULL, " ");
+            }
+            path = token ? token : ".";
+            reveal(flag_tokens, flag_count, path);
+        } else if (strcmp(command, "log") == 0) {
+            // Handle log command (s5.c)
+            char *subcommand = strtok(NULL, " ");
+            if (subcommand == NULL) {
+                display_history();
+            } else if (strcmp(subcommand, "execute") == 0) {
+                char *index_str = strtok(NULL, " ");
+                if (index_str != NULL) {
+                    size_t index = strtoul(index_str, NULL, 10);
+                    execute_command_from_log(index);
+                }
+            }
+        } else if (strcmp(command, "purge") == 0) {
+            // Handle purge command (s5.c)
+            purge_history();
+        } else if (strcmp(command, "hop") == 0) {
+            // Handle hop command (s3.c)
+            char *hop_path = strtok(NULL, "");
+            hop(hop_path);
+        } else if (strcmp(command, "proclore") == 0) {
+            // Handle proclore command (s7.c)
+            char *pid_str = strtok(NULL, " ");
+            proclore(pid_str);
+        } else if (strcmp(command, "seek") == 0) {
+            // Handle seek command (s6.c)
+            const char *target_name = NULL;
+            const char *target_dir = ".";
+            int only_dirs = 0, only_files = 0, use_e_flag = 0;
+            char *token;
+            while ((token = strtok(NULL, " ")) != NULL) {
+                if (token[0] == '-') {
+                    if (strcmp(token, "-d") == 0) only_dirs = 1;
+                    else if (strcmp(token, "-f") == 0) only_files = 1;
+                    else if (strcmp(token, "-e") == 0) use_e_flag = 1;
+                } else if (target_name == NULL) {
+                    target_name = token;
+                } else if (target_dir == NULL) {
+                    target_dir = token;
+                }
+            }
+            if (target_name != NULL) {
+                int count = 0;
+                seek(target_name, target_dir, only_dirs, only_files, use_e_flag, &count);
+                if (count == 0) {
+                    printf("No match found\n");
+                }
+            }
+        } else {
+            // Handle other commands (s2.c)
+            display_split();
+        }
+
+        // Log the command (s5.c)
+        log_command(input);
     }
 
     return 0;
-}
-
-void execute_command(char *command) {
-    pid_t pid, wpid;
-    int status;
-
-    // Create a child process
-    if ((pid = fork()) == -1) {
-        perror("fork");
-        exit(EXIT_FAILURE);
-    }
-
-    if (pid == 0) {
-        // In the child process
-        char *args[] = { command, NULL }; // Execute command without arguments for simplicity
-        execvp(command, args);
-        // If execvp fails
-        perror("execvp");
-        exit(EXIT_FAILURE);
-    } else {
-        // In the parent process
-        if (strchr(command, '&') != NULL) {
-            // Run in background
-            printf("Background process ID: %d\n", pid);
-        } else {
-            // Wait for the child process to complete
-            do {
-                wpid = waitpid(pid, &status, WUNTRACED);
-            } while (!WIFEXITED(status) && !WIFSIGNALED(status));
-        }
-    }
 }

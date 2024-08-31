@@ -83,72 +83,70 @@ void seek(const char *target_name, const char *target_dir, int only_dirs, int on
     }
 }
 
-int main() {
-    char input[256];
+// int main() {
+//     char input[256];
 
-    while (1) {
-        // Display the prompt
-        printf("myshell> ");
-        fflush(stdout);
+//     while (1) {
+//         // Display the prompt
+//         printf("myshell> ");
+//         fflush(stdout);
 
-        // Read the input command
-        if (fgets(input, sizeof(input), stdin) != NULL) {
-            // Remove newline character
-            input[strcspn(input, "\n")] = '\0';
+//         // Read the input command
+//         if (fgets(input, sizeof(input), stdin) != NULL) {
+//             // Remove newline character
+//             input[strcspn(input, "\n")] = '\0';
 
-            // Parse arguments
-            const char *target_name = NULL;
-            const char *target_dir = ".";
-            int only_dirs = 0, only_files = 0, use_e_flag = 0;
+//             // Parse arguments
+//             const char *target_name = NULL;
+//             const char *target_dir = ".";
+//             int only_dirs = 0, only_files = 0, use_e_flag = 0;
 
-            char *token = strtok(input, " ");
-            if (token == NULL) {
-                continue;
-            }
+//             char *token = strtok(input, " ");
+//             if (token == NULL) {
+//                 continue;
+//             }
 
-            // Check if the command is "seek"
-            if (strcmp(token, "seek") == 0) {
-                while ((token = strtok(NULL, " ")) != NULL) {
-                    if (token[0] == '-') {
-                        if (strcmp(token, "-d") == 0) {
-                            only_dirs = 1;
-                        } else if (strcmp(token, "-f") == 0) {
-                            only_files = 1;
-                        } else if (strcmp(token, "-e") == 0) {
-                            use_e_flag = 1;
-                        } else {
-                            fprintf(stderr, "Usage: seek [-d] [-f] [-e] <target_name> [<directory>]\n");
-                            break;
-                        }
-                    } else if (target_name == NULL) {
-                        target_name = token;
-                    } else if (target_dir == NULL) {
-                        target_dir = token;
-                    } else {
-                        fprintf(stderr, "Usage: seek [-d] [-f] [-e] <target_name> [<directory>]\n");
-                        break;
-                    }
-                }
+//             // Check if the command is "seek"
+//             if (strcmp(token, "seek") == 0) {
+//                 while ((token = strtok(NULL, " ")) != NULL) {
+//                     if (token[0] == '-') {
+//                         if (strcmp(token, "-d") == 0) {
+//                             only_dirs = 1;
+//                         } else if (strcmp(token, "-f") == 0) {
+//                             only_files = 1;
+//                         } else if (strcmp(token, "-e") == 0) {
+//                             use_e_flag = 1;
+//                         } else {
+//                             break;
+//                         }
+//                     } else if (target_name == NULL) {
+//                         target_name = token;
+//                     } else if (target_dir == NULL) {
+//                         target_dir = token;
+//                     } else {
+//                         break;
+//                     }
+//                 }
 
-                if ((only_dirs && only_files) || target_name == NULL) {
-                    printf("Invalid flags!\n");
-                } else {
-                    int count = 0;
-                    seek(target_name, target_dir, only_dirs, only_files, use_e_flag,&count);
-                    if(count == 0){
-                        printf("No  match found\n");
-                    }
-                }
-            } else if (strcmp(input, "exit") == 0) {
-                break;
-            } else {
-                printf("Command not recognized.\n");
-            }
-        } else {
-            perror("fgets");
-            break;
-        }
-    }
+//                 if ((only_dirs && only_files) || target_name == NULL) {
+//                     printf("Invalid flags!\n");
+//                 } else {
+//                     int count = 0;
+//                     seek(target_name, target_dir, only_dirs, only_files, use_e_flag,&count);
+//                     if(count == 0){
+//                         printf("No  match found\n");
+//                     }
+//                 }
+//             } else if (strcmp(input, "exit") == 0) {
+//                 break;
+//             } else {
+//                 printf("Command not recognized.\n");
+//             }
+//         } else {
+//             perror("fgets");
+//             break;
+//         }
+//     }
 
-    return 0;
-}
+//     return 0;
+// }

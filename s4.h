@@ -7,11 +7,13 @@
 #include <unistd.h>
 #include <limits.h>
 #include <sys/stat.h>
+#include <time.h>
 #include <sys/types.h>
 #include <dirent.h>
 #include <pwd.h>
 #include <grp.h>
 #include <errno.h>
+#include "s1.h"
 
 // External variable to store the previous directory
 extern char prev_directory[PATH_MAX];

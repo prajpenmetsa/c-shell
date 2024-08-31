@@ -23,17 +23,22 @@ void display_split() {
             printf("fgets failed\n");
             continue;
         }
-        command[strcspn(command, "\n")] = 0;
+        command[strcspn(command, "\n")] = 0; // Remove trailing newline
 
         if (strcmp(command, "exit") == 0) {
             break;
         }
-        
+
         char *token = strtok(command, ";&");
 
         while (token != NULL) {
-            char *next_char = token + strlen(token) + 1;
-            int run_in_background = (*next_char == '&');
+            // Remove leading spaces
+            while (*token == ' ' || *token == '\t') {
+                token++;
+            }
+
+            char *next_token = strtok(NULL, "");
+            int run_in_background = (next_token != NULL && *next_token == '&');
 
             pid_t pid = fork();
             if (pid < 0) {
@@ -41,26 +46,27 @@ void display_split() {
                 exit(EXIT_FAILURE);
             }
 
-            if (pid == 0) {
+            if (pid == 0) { // Child process
                 char *args[100];
-                char *arg_token = strtok(token, " ");
+                char *arg_token = strtok(token, " \t");
                 int i = 0;
 
                 while (arg_token != NULL) {
                     args[i++] = arg_token;
-                    arg_token = strtok(NULL, " ");
+                    arg_token = strtok(NULL, " \t");
                 }
                 args[i] = NULL;
 
-                execvp(args[0], args);
-                printf("exec failed\n");
-                exit(EXIT_FAILURE);
-            }
-
-            if (run_in_background) {
-                printf("PID of background running process: %d\n", pid);
-            } else {
-                waitpid(pid, NULL, 0);
+                if (execvp(args[0], args) == -1) {
+                    perror("exec failed");
+                    exit(EXIT_FAILURE);
+                }
+            } else { // Parent process
+                if (run_in_background) {
+                    printf("PID of background running process: %d\n", pid);
+                } else {
+                    waitpid(pid, NULL, 0);
+                }
             }
 
             token = strtok(NULL, ";&");

@@ -141,45 +141,45 @@ void execute_command_from_log(size_t index) {
     free(lines);
 }
 
-int main() {
-    char input[1024];
-    while (1) {
-        printf("shell$ ");
-        if (fgets(input, sizeof(input), stdin) == NULL) {
-            printf("Failed to read input\n");
-            continue;
-        }
-        input[strcspn(input, "\n")] = 0;
+// int main() {
+//     char input[1024];
+//     while (1) {
+//         printf("shell$ ");
+//         if (fgets(input, sizeof(input), stdin) == NULL) {
+//             printf("Failed to read input\n");
+//             continue;
+//         }
+//         input[strcspn(input, "\n")] = 0;
 
-        // Handle commands separated by ';' or '&'
-        char *command = strtok(input, ";&");
-        while (command != NULL) {
-            // Skip leading whitespace
-            while (*command == ' ') command++;
+//         // Handle commands separated by ';' or '&'
+//         char *command = strtok(input, ";&");
+//         while (command != NULL) {
+//             // Skip leading whitespace
+//             while (*command == ' ') command++;
 
-            // Skip empty commands
-            if (*command != '\0') {
-                if (strcmp(command, "exit") == 0) {
-                    return 0;
-                }
+//             // Skip empty commands
+//             if (*command != '\0') {
+//                 if (strcmp(command, "exit") == 0) {
+//                     return 0;
+//                 }
 
-                if (strcmp(command, "log") == 0) {
-                    display_history();
-                } else if (strcmp(command, "purge") == 0) {
-                    purge_history();
-                } else if (strncmp(command, "log execute ", 12) == 0) {
-                    size_t index = strtoul(command + 12, NULL, 10);
-                    execute_command_from_log(index);
-                } else {
-                    log_command(command);
-                    // Execute the command or handle it here
-                    system(command);
-                }
-            }
+//                 if (strcmp(command, "log") == 0) {
+//                     display_history();
+//                 } else if (strcmp(command, "purge") == 0) {
+//                     purge_history();
+//                 } else if (strncmp(command, "log execute ", 12) == 0) {
+//                     size_t index = strtoul(command + 12, NULL, 10);
+//                     execute_command_from_log(index);
+//                 } else {
+//                     log_command(command);
+//                     // Execute the command or handle it here
+//                     system(command);
+//                 }
+//             }
 
-            command = strtok(NULL, ";&");
-        }
-    }
+//             command = strtok(NULL, ";&");
+//         }
+//     }
 
-    return 0;
-}
+//     return 0;
+// }
