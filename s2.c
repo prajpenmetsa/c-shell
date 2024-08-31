@@ -2,7 +2,8 @@
 
 void display_split() {
     char command[1024];
-    char *username = getenv("USER");
+    struct passwd *pw = getpwuid(getuid());
+    char *username = pw->pw_name;
 
     struct utsname sys_info;
     if (uname(&sys_info) != 0) {

@@ -18,7 +18,7 @@ void add_to_history(const char *command) {
 
     FILE *file = fopen(HISTORY_FILE, "a");
     if (file == NULL) {
-        perror("fopen");
+        printf("fopen error");
         return;
     }
     fprintf(file, "%s\n", command);

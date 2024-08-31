@@ -43,9 +43,10 @@ int main() {
     char *flag_tokens[10];
     int flag_count = 0;
     char *path = NULL;
-
+    initialize_home_directory();
     while (1) {
         display(); // From s1.c
+        printf("check 1\n");
         if (fgets(input, sizeof(input), stdin) == NULL) {
             printf("Failed to read input\n");
             continue;
@@ -56,24 +57,40 @@ int main() {
         if (command == NULL) {
             continue;
         }
-
+        printf("check 2\n");
         if (strcmp(command, "exit") == 0) {
             break;
         }
-
+        
         if (strcmp(command, "reveal") == 0) {
-            // Handle reveal command (s4.c)
-            flag_count = 0;
-            char *token = strtok(NULL, " ");
-            while (token != NULL && token[0] == '-') {
-                if (flag_count < sizeof(flag_tokens)/sizeof(flag_tokens[0])) {
-                    flag_tokens[flag_count++] = token;
-                }
-                token = strtok(NULL, " ");
-            }
-            path = token ? token : ".";
-            reveal(flag_tokens, flag_count, path);
+    printf("check reveal\n");
+
+    // Initialize flag tokens and path
+    char *flag_tokens[MAX_ARGS];
+    int flag_count = 0;
+    char *path = NULL;
+
+    // Tokenize the rest of the input
+    char *token = strtok(NULL, " ");
+
+    // Collect flags
+    while (token != NULL && token[0] == '-') {
+        if (flag_count < sizeof(flag_tokens)/sizeof(flag_tokens[0])) {
+            flag_tokens[flag_count++] = token;
+        }
+        token = strtok(NULL, " ");
+    }
+
+    // Determine path
+    path = token ? token : ".";
+
+    printf("check reveal 2\n");
+
+    // Call the reveal function with flags and path
+    reveal(flag_tokens, flag_count, path);
+
         } else if (strcmp(command, "log") == 0) {
+            printf("check log\n");
             // Handle log command (s5.c)
             char *subcommand = strtok(NULL, " ");
             if (subcommand == NULL) {
@@ -86,17 +103,21 @@ int main() {
                 }
             }
         } else if (strcmp(command, "purge") == 0) {
+            printf("check purge\n");
             // Handle purge command (s5.c)
             purge_history();
         } else if (strcmp(command, "hop") == 0) {
+            printf("check hop\n");
             // Handle hop command (s3.c)
             char *hop_path = strtok(NULL, "");
             hop(hop_path);
         } else if (strcmp(command, "proclore") == 0) {
+            printf("check proclore\n");
             // Handle proclore command (s7.c)
             char *pid_str = strtok(NULL, " ");
             proclore(pid_str);
         } else if (strcmp(command, "seek") == 0) {
+            printf("check seek\n");
             // Handle seek command (s6.c)
             const char *target_name = NULL;
             const char *target_dir = ".";
@@ -114,6 +135,7 @@ int main() {
                 }
             }
             if (target_name != NULL) {
+                printf("check seek\n");
                 int count = 0;
                 seek(target_name, target_dir, only_dirs, only_files, use_e_flag, &count);
                 if (count == 0) {
@@ -121,6 +143,7 @@ int main() {
                 }
             }
         } else {
+            printf("check split\n");
             // Handle other commands (s2.c)
             display_split();
         }

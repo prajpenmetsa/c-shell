@@ -9,6 +9,7 @@
 #include <sys/utsname.h>
 #include <limits.h>
 #include <string.h>
+#include <pwd.h>
 
 void display_split();
 

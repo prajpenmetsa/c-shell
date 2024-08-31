@@ -6,7 +6,10 @@
 #include <unistd.h>
 #include <sys/utsname.h>
 #include <limits.h>
+#include <string.h>
+#include <pwd.h>
 
+void initialize_home_directory();
 void display();
 
 #endif // DISPLAY_H
