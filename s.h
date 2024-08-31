@@ -12,6 +12,8 @@
 #include <sys/stat.h>
 #include <grp.h>
 #include <time.h>
+#include <fcntl.h>
+#include <sys/types.h>
 
 extern char prev_directory[PATH_MAX];
 
