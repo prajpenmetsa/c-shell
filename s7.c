@@ -1,9 +1,4 @@
-#include "s.h"
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <unistd.h>
-#include <limits.h>
+#include "s7.h"
 
 void proclore(const char *pid_str) {
     FILE *fp;

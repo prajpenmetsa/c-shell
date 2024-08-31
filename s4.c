@@ -1,4 +1,4 @@
-#include "s.h"
+#include "s4.h"
 
 char prev_directory[PATH_MAX] = "";
 

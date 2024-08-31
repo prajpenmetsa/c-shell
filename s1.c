@@ -1,4 +1,4 @@
-#include "s.h"
+#include "s1.h"
 
 void display() {
     char *username = getenv("USER");

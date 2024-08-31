@@ -1,4 +1,6 @@
-#include "s.h"
+#include "s3.h"
+#include "s1.h"
+
 void hop(const char *path) {
     printf("hop START\n");
     static char previous_dir[PATH_MAX];
@@ -30,7 +32,6 @@ void hop(const char *path) {
         // Handle '-' (previous directory)
         snprintf(new_path, sizeof(new_path), "%s", previous_dir);
     } else if (strcmp(path, "..") == 0) {
-        printf("lol\n");
         // Handle '..' (parent directory)
         if (chdir("..") != 0) {
             perror("chdir");
@@ -70,10 +71,11 @@ void hop(const char *path) {
 }
 
 int main(){
-    char* cmd;
+    char cmd[1024];
     for(int i=0;i<5;i++){
-        scanf("%s",cmd);
+        scanf("%[^\n]",cmd);
+        getchar();
+    hop(cmd + strlen("hop "));
     }
     
-    hop(cmd);
 }

@@ -1,4 +1,4 @@
-#include "s.h"
+#include "s5.h"
 
 #define HISTORY_FILE "history.log"
 #define MAX_HISTORY 15

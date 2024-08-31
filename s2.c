@@ -1,4 +1,4 @@
-#include "s.h"
+#include "s2.h"
 
 void display_split() {
     char command[1024];
