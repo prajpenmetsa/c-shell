@@ -1,10 +1,13 @@
 #include "s.h"
+
 char prev_directory[PATH_MAX] = "";
 
+// Comparison function for qsort
 int compare(const void *a, const void *b) {
     return strcmp(*(const char **)a, *(const char **)b);
 }
 
+// Function to display file information in long format
 void display_file_info(const char *path, const char *filename) {
     struct stat file_stat;
     char full_path[PATH_MAX];
@@ -25,7 +28,7 @@ void display_file_info(const char *path, const char *filename) {
 
         struct passwd *pw = getpwuid(file_stat.st_uid);
         struct group *gr = getgrgid(file_stat.st_gid);
-        printf(" %s %s", pw->pw_name, gr->gr_name);
+        printf(" %s %s", pw ? pw->pw_name : "unknown", gr ? gr->gr_name : "unknown");
 
         printf(" %ld", (long)file_stat.st_size);
 
@@ -41,6 +44,7 @@ void display_file_info(const char *path, const char *filename) {
     }
 }
 
+// Function to expand path
 void expand_path(const char *input_path, char *expanded_path, size_t size) {
     // Handle '~' (home directory)
     if (input_path[0] == '~') {
@@ -51,7 +55,6 @@ void expand_path(const char *input_path, char *expanded_path, size_t size) {
         }
         snprintf(expanded_path, size, "%s%s", home, input_path + 1);
     } else if (strcmp(input_path, "-") == 0) {
-        static char prev_directory[PATH_MAX];
         if (prev_directory[0] == '\0') {
             fprintf(stderr, "Previous directory is not set.\n");
             return;
@@ -60,17 +63,10 @@ void expand_path(const char *input_path, char *expanded_path, size_t size) {
     } else {
         snprintf(expanded_path, size, "%s", input_path);
     }
-
-    // Update previous directory to current directory for '-'
-    if (strcmp(input_path, "-") == 0) {
-        char current_dir[PATH_MAX];
-        if (getcwd(current_dir, sizeof(current_dir)) != NULL) {
-            strncpy(prev_directory, current_dir, sizeof(prev_directory));
-        }
-    }
 }
 
-void reveal(const char *flags, const char *path) {
+// Function to handle the 'reveal' command
+void reveal(char *flags[], int flag_count, const char *path) {
     DIR *dir;
     struct dirent *entry;
     char **names = NULL;
@@ -78,15 +74,37 @@ void reveal(const char *flags, const char *path) {
     int show_all = 0;
     int show_long = 0;
     char expanded_path[PATH_MAX];
+    char current_dir[PATH_MAX];
 
     // Parse flags
-    if (flags != NULL) {
-        if (strchr(flags, 'a')) show_all = 1;
-        if (strchr(flags, 'l')) show_long = 1;
+    for (int i = 0; i < flag_count; i++) {
+        if (strcmp(flags[i], "-a") == 0) show_all = 1;
+        if (strcmp(flags[i], "-l") == 0) show_long = 1;
     }
 
-    // Expand the path to handle symbols like "~", ".", "..", "-"
-    expand_path(path, expanded_path, sizeof(expanded_path));
+    // Handle combined flags (e.g., -al, -la)
+    char *combined_flags = flags[0];
+    if (combined_flags[0] == '-') {
+        for (char *flag = combined_flags + 1; *flag != '\0'; ++flag) {
+            if (*flag == 'a') show_all = 1;
+            if (*flag == 'l') show_long = 1;
+        }
+    }
+
+    // Handle '..' path
+    if (strcmp(path, "..") == 0) {
+        if (getcwd(current_dir, sizeof(current_dir)) != NULL) {
+            strncpy(prev_directory, current_dir, sizeof(prev_directory));
+        }
+        if (chdir("..") != 0) {
+            perror("chdir");
+            return;
+        }
+        expand_path(".", expanded_path, sizeof(expanded_path));
+    } else {
+        // Expand the path for other cases
+        expand_path(path, expanded_path, sizeof(expanded_path));
+    }
 
     // Open the directory
     if ((dir = opendir(expanded_path)) == NULL) {
@@ -109,7 +127,11 @@ void reveal(const char *flags, const char *path) {
 
     // Display the files
     for (size_t i = 0; i < count; i++) {
-        printf("%s\n", names[i]);
+        if (show_long) {
+            display_file_info(expanded_path, names[i]);
+        } else {
+            printf("%s\n", names[i]);
+        }
         free(names[i]);
     }
     free(names);
@@ -118,7 +140,8 @@ void reveal(const char *flags, const char *path) {
 int main() {
     char input[1024];
     char *command;
-    char *flags = NULL;
+    char *flag_tokens[10]; // Array to hold flag tokens
+    int flag_count = 0;
     char *path = NULL;
 
     while (1) {
@@ -139,14 +162,18 @@ int main() {
         }
 
         if (strcmp(command, "reveal") == 0) {
-            flags = strtok(NULL, " ");
-            path = strtok(NULL, " ");
-
-            if (path == NULL) {
-                path = ".";
+            // Reset flag tokens
+            flag_count = 0;
+            char *token = strtok(NULL, " ");
+            while (token != NULL && token[0] == '-') {
+                if (flag_count < sizeof(flag_tokens)/sizeof(flag_tokens[0])) {
+                    flag_tokens[flag_count++] = token;
+                }
+                token = strtok(NULL, " ");
             }
+            path = token ? token : ".";
 
-            reveal(flags, path);
+            reveal(flag_tokens, flag_count, path);
         } else {
             printf("Unknown command: %s\n", command);
         }

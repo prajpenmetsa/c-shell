@@ -3,11 +3,12 @@
 void execute_command(char *command);
 
 int main() {
-    display();
    
     char command[1024];
 
     while (1) {
+        display();
+        
         char cwd[PATH_MAX];
         if (getcwd(cwd, sizeof(cwd)) == NULL) {
             perror("getcwd");
