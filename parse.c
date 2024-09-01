@@ -1,4 +1,3 @@
-
 #include "parse.h"
 
 int parse(char *input) {
