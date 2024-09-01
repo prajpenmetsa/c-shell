@@ -1,15 +1,44 @@
 #include "s1.h"
+#include "s5.h"
 
 // Global variable to store the initial directory
-static char initial_directory[PATH_MAX];
-
+// char initial_directory[PATH_MAX];
+// hello
 // Function to initialize the initial directory
+
 void initialize_home_directory() {
-    if (getcwd(initial_directory, sizeof(initial_directory)) == NULL) {
+    // Allocate memory for initial_directory
+    initial_directory = (char *)malloc(PATH_MAX);
+    if (initial_directory == NULL) {
+        perror("malloc");
+        exit(EXIT_FAILURE);
+    }
+
+    // Get current working directory
+    char path[PATH_MAX];
+    if (getcwd(path, sizeof(path)) == NULL) {
         perror("getcwd");
         exit(EXIT_FAILURE);
     }
+    strcpy(initial_directory, path);
+
+    // Construct the path for the history file
+    char lmao[PATH_MAX];
+    snprintf(lmao, sizeof(lmao), "%s%s", initial_directory, HISTORY_FILE);
+    // printf("lmao: %s\n", lmao);
+    history = lmao;
+
+    // Create the history file
+    FILE *file = fopen(lmao, "a");
+    if (file == NULL) {
+        perror("fopen");
+        free(initial_directory);
+        exit(EXIT_FAILURE);
+    }
+    fclose(file);
 }
+
+
 
 void display() {
     struct passwd *pw = getpwuid(getuid());

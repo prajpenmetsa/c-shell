@@ -13,3 +13,6 @@ $(TARGET): $(OBJ)
 
 clean:
 	rm -f $(OBJ) $(TARGET)
+
+main:
+	gcc *.c -o mp1a

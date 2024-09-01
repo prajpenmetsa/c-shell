@@ -41,7 +41,7 @@ void seek(const char *target_name, const char *target_dir, int only_dirs, int on
         perror("opendir");
         return;
     }
-
+    int is_dir;
     // Iterate through the directory entries
     while ((entry = readdir(dp))) {
         if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0) {
@@ -53,7 +53,7 @@ void seek(const char *target_name, const char *target_dir, int only_dirs, int on
             snprintf(found_path, sizeof(found_path), "%s/%s", target_dir, entry->d_name);
             struct stat statbuf;
             if (stat(found_path, &statbuf) == 0) {
-                int is_dir = S_ISDIR(statbuf.st_mode);
+                is_dir = S_ISDIR(statbuf.st_mode);
                 
                 if ((only_dirs && !is_dir) || (only_files && is_dir)) {
                     continue;
@@ -69,7 +69,7 @@ void seek(const char *target_name, const char *target_dir, int only_dirs, int on
     closedir(dp);
 
     // Recurse into subdirectories if not using -e flag
-    if (!use_e_flag) {
+    // if (!use_e_flag) {
         dp = opendir(target_dir);
         if (dp != NULL) {
             while ((entry = readdir(dp))) {
@@ -80,7 +80,10 @@ void seek(const char *target_name, const char *target_dir, int only_dirs, int on
             }
             closedir(dp);
         }
-    }
+    // }
+    // else {
+    if(*count == 1 && use_e_flag) handle_single_result(found_path, is_dir);
+    // }
 }
 
 // int main() {

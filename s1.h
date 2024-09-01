@@ -8,6 +8,7 @@
 #include <limits.h>
 #include <string.h>
 #include <pwd.h>
+#include "globals.h"
 
 void initialize_home_directory();
 void display();

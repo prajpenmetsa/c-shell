@@ -65,7 +65,6 @@ void expand_path(const char *input_path, char *expanded_path, size_t size) {
     }
 }
 
-// Function to handle the 'reveal' command
 void reveal(char *flags[], int flag_count, const char *path) {
     DIR *dir;
     struct dirent *entry;
@@ -94,14 +93,16 @@ void reveal(char *flags[], int flag_count, const char *path) {
     // Handle '..' path
     if (strcmp(path, "..") == 0) {
         if (getcwd(current_dir, sizeof(current_dir)) != NULL) {
-            strncpy(prev_directory, current_dir, sizeof(prev_directory));
+            strncpy(prev_directory, current_dir, sizeof(prev_directory) - 1);
+            prev_directory[sizeof(prev_directory) - 1] = '\0'; // Ensure null termination
         }
         if (chdir("..") != 0) {
             perror("chdir");
             return;
         }
         expand_path(".", expanded_path, sizeof(expanded_path));
-    } else {
+    } 
+    else {
         // Expand the path for other cases
         expand_path(path, expanded_path, sizeof(expanded_path));
     }
@@ -117,6 +118,12 @@ void reveal(char *flags[], int flag_count, const char *path) {
         if (!show_all && entry->d_name[0] == '.') continue;
 
         names = realloc(names, sizeof(char *) * (count + 1));
+        if (names == NULL) {
+            perror("realloc");
+            closedir(dir);
+            return;
+        }
+
         names[count] = strdup(entry->d_name);
         count++;
     }

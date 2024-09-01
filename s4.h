@@ -1,6 +1,8 @@
 #ifndef S4_H
 #define S4_H
 
+#define MAX_PATH 1024
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

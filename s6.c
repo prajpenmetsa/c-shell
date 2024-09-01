@@ -1,19 +1,11 @@
 #include "s6.h"
+#include "s1.h"
+#include <sys/time.h>
 
 pid_t bg_processes[MAX_BG_PROCESSES];
 int bg_process_count = 0;
 
-void execute_command(char *command, int run_in_background) {
-    char *args[MAX_ARGS];
-    int arg_count = 0;
-    char *token = strtok(command, " \t");
-
-    while (token != NULL && arg_count < MAX_ARGS - 1) {
-        args[arg_count++] = token;
-        token = strtok(NULL, " \t");
-    }
-    args[arg_count] = NULL;
-
+void execute_command(char *command, char *args[], int run_in_background) {
     pid_t pid = fork();
     if (pid < 0) {
         perror("fork failed");
@@ -21,13 +13,13 @@ void execute_command(char *command, int run_in_background) {
     }
 
     if (pid == 0) { // Child process
-        if (execvp(args[0], args) == -1) {
+        if (execvp(command, args) == -1) {
             perror("exec failed");
             exit(EXIT_FAILURE);
         }
     } else { // Parent process
         if (run_in_background) {
-            printf("[%d] %s\n", pid, args[0]);
+            printf("[%d] %s\n", pid, command);
             if (bg_process_count < MAX_BG_PROCESSES) {
                 bg_processes[bg_process_count++] = pid;
             }
@@ -38,11 +30,11 @@ void execute_command(char *command, int run_in_background) {
             waitpid(pid, NULL, 0);
 
             gettimeofday(&end, NULL);
-            double time_taken = (end.tv_sec - start.tv_sec) +
+            double time_taken = (end.tv_sec - start.tv_sec) + 
                                 (end.tv_usec - start.tv_usec) / 1000000.0;
-
-            if (time_taken > 2.0) {
-                printf("\nCommand '%s' took %.0f seconds\n", args[0], time_taken);
+            
+            if (time_taken > 2) {
+                printf("\nCommand '%s' took %.2ld seconds\n", command, time_taken);
             }
         }
     }
@@ -53,7 +45,7 @@ void check_background_processes() {
         int status;
         pid_t result = waitpid(bg_processes[i], &status, WNOHANG);
         if (result > 0) {
-            printf("[%d] Done\n", bg_processes[i]);
+            printf("Background process with PID [%d] has completed.\n", bg_processes[i]);
             // Remove the process from the array
             for (int j = i; j < bg_process_count - 1; j++) {
                 bg_processes[j] = bg_processes[j + 1];
@@ -64,26 +56,11 @@ void check_background_processes() {
     }
 }
 
-void display_prompt() {
-    char *username = getenv("USER");
-    struct utsname sys_info;
-    if (uname(&sys_info) != 0) {
-        perror("uname");
-        exit(EXIT_FAILURE);
-    }
-    char cwd[PATH_MAX];
-    if (getcwd(cwd, sizeof(cwd)) == NULL) {
-        perror("getcwd");
-        exit(EXIT_FAILURE);
-    }
-    printf("%s@%s:%s$ ", username, sys_info.nodename, cwd);
-}
-
 void execute_commands() {
     char input[1024];
 
     while (1) {
-        display_prompt();
+        display();
         check_background_processes();
 
         if (fgets(input, sizeof(input), stdin) == NULL) {
@@ -96,26 +73,35 @@ void execute_commands() {
             break;
         }
 
-        char *command = strtok(input, ";&");
-        while (command != NULL) {
+        char *command_str = strtok(input, ";");
+        while (command_str != NULL) {
             // Remove leading spaces
-            while (*command == ' ' || *command == '\t') {
-                command++;
+            while (*command_str == ' ' || *command_str == '\t') {
+                command_str++;
             }
 
-            char *next_command = strtok(NULL, ";&");
-            int run_in_background = (next_command != NULL && *next_command == '&');
-
-            if (run_in_background) {
-                // Remove the '&' from the command
-                char *amp = strchr(command, '&');
-                if (amp) *amp = '\0';
+            // Check if the command should be run in the background
+            int run_in_background = 0;
+            size_t len = strlen(command_str);
+            if (len > 0 && command_str[len - 1] == '&') {
+                run_in_background = 1;
+                command_str[len - 1] = '\0'; // Remove '&' from the command
             }
 
-            execute_command(command, run_in_background);
+            // Tokenize the command into arguments
+            char *args[MAX_ARGS];
+            int arg_count = 0;
+            char *token = strtok(command_str, " \t");
+            while (token != NULL && arg_count < MAX_ARGS - 1) {
+                args[arg_count++] = token;
+                token = strtok(NULL, " \t");
+            }
+            args[arg_count] = NULL;
 
-            // Move to the next command
-            command = strtok(next_command, ";&");
+            // Call the execute_command function with the command string and arguments array
+            execute_command(args[0], args, run_in_background);
+
+            command_str = strtok(NULL, ";");
         }
     }
 }

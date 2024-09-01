@@ -1,11 +1,14 @@
 #include "s5.h"
 
-#define HISTORY_FILE "history.log"
-#define MAX_HISTORY 15
-
 void add_to_history(const char *command) {
-    static char last_command[1024] = "";
+
+    static char last_command[MAX_COMMAND_LENGTH] = "";
     
+    history = (char *) malloc(sizeof(char)*1023);
+    strcpy(history, initial_directory);
+    strcpy(history+strlen(history), HISTORY_FILE);
+    // printf("History path: %s\n", history);
+
     // Skip if the command is the same as the previous one
     if (strcmp(command, last_command) == 0) {
         return;
@@ -16,9 +19,9 @@ void add_to_history(const char *command) {
         return;
     }
 
-    FILE *file = fopen(HISTORY_FILE, "a");
+    FILE *file = fopen(history, "a");
     if (file == NULL) {
-        printf("fopen error");
+        perror("fopen error");
         return;
     }
     fprintf(file, "%s\n", command);
@@ -30,7 +33,7 @@ void add_to_history(const char *command) {
 }
 
 void trim_history() {
-    FILE *file = fopen(HISTORY_FILE, "r+");
+    FILE *file = fopen(history, "r+");
     if (file == NULL) {
         perror("fopen");
         return;
@@ -38,7 +41,7 @@ void trim_history() {
 
     char **lines = NULL;
     size_t count = 0;
-    char buffer[1024];
+    char buffer[MAX_COMMAND_LENGTH];
 
     while (fgets(buffer, sizeof(buffer), file) != NULL) {
         lines = realloc(lines, sizeof(char *) * (count + 1));
@@ -68,15 +71,16 @@ void trim_history() {
 }
 
 void display_history() {
-    FILE *file = fopen(HISTORY_FILE, "r");
+    FILE *file = fopen(history, "r");
     if (file == NULL) {
         perror("fopen");
         return;
     }
 
-    char buffer[1024];
+    char buffer[MAX_COMMAND_LENGTH];
+    int index = 1;
     while (fgets(buffer, sizeof(buffer), file) != NULL) {
-        printf("%s", buffer);
+        printf("%d: %s", index++, buffer);
     }
 
     fclose(file);
@@ -87,18 +91,42 @@ void log_command(const char *command) {
     trim_history();
 }
 
+// ... (previous code remains the same)
+
 void purge_history() {
-    FILE *file = fopen(HISTORY_FILE, "w");
+    FILE *file = fopen(history, "w");
+    // printf("history %s\n", history);
     if (file == NULL) {
-        perror("fopen");
-        return;
+        if (errno == EROFS) {
+            // Read-only file system, try to recreate the file
+            printf("Warning: File system is read-only. Attempting to recreate the history file.\n");
+            
+            // Remove the existing file
+            if (remove(history) != 0) {
+                perror("Failed to remove existing history file");
+                return;
+            }
+            
+            // Create a new empty file
+            file = fopen(history, "w");
+            if (file == NULL) {
+                perror("Failed to create new history file");
+                return;
+            }
+        } else {
+            perror("Failed to open history file");
+            return;
+        }
     }
-    // Truncate the file
+    
+    // Close the file (whether it's the original or a newly created one)
     fclose(file);
+    
+    printf("History purged.\n");
 }
 
 void execute_command_from_log(size_t index) {
-    FILE *file = fopen(HISTORY_FILE, "r");
+    FILE *file = fopen(history, "r");
     if (file == NULL) {
         perror("fopen");
         return;
@@ -106,7 +134,7 @@ void execute_command_from_log(size_t index) {
 
     char **lines = NULL;
     size_t count = 0;
-    char buffer[1024];
+    char buffer[MAX_COMMAND_LENGTH];
 
     while (fgets(buffer, sizeof(buffer), file) != NULL) {
         lines = realloc(lines, sizeof(char *) * (count + 1));
@@ -116,70 +144,42 @@ void execute_command_from_log(size_t index) {
 
     fclose(file);
 
-    if (index >= count) {
+    if (index == SIZE_MAX) {
+        index = count - 1;  // Execute the most recent command
+    } else if (index >= count) {
         fprintf(stderr, "Index out of range\n");
-        for (size_t i = 0; i < count; i++) {
-            free(lines[i]);
-        }
-        free(lines);
-        return;
+        goto cleanup;
     }
 
-    // Command is selected from the end (most recent) to the start (oldest)
-    char *command_to_execute = lines[count - index - 1];
-
     // Remove newline character
+    char *command_to_execute = lines[count - index - 1];
     command_to_execute[strcspn(command_to_execute, "\n")] = '\0';
 
     // Execute the command
     printf("Executing command: %s\n", command_to_execute);
-    system(command_to_execute);
+    parse(command_to_execute);
 
+cleanup:
     for (size_t i = 0; i < count; i++) {
         free(lines[i]);
     }
     free(lines);
 }
 
-// int main() {
-//     char input[1024];
-//     while (1) {
-//         printf("shell$ ");
-//         if (fgets(input, sizeof(input), stdin) == NULL) {
-//             printf("Failed to read input\n");
-//             continue;
-//         }
-//         input[strcspn(input, "\n")] = 0;
-
-//         // Handle commands separated by ';' or '&'
-//         char *command = strtok(input, ";&");
-//         while (command != NULL) {
-//             // Skip leading whitespace
-//             while (*command == ' ') command++;
-
-//             // Skip empty commands
-//             if (*command != '\0') {
-//                 if (strcmp(command, "exit") == 0) {
-//                     return 0;
-//                 }
-
-//                 if (strcmp(command, "log") == 0) {
-//                     display_history();
-//                 } else if (strcmp(command, "purge") == 0) {
-//                     purge_history();
-//                 } else if (strncmp(command, "log execute ", 12) == 0) {
-//                     size_t index = strtoul(command + 12, NULL, 10);
-//                     execute_command_from_log(index);
-//                 } else {
-//                     log_command(command);
-//                     // Execute the command or handle it here
-//                     system(command);
-//                 }
-//             }
-
-//             command = strtok(NULL, ";&");
-//         }
-//     }
-
-//     return 0;
-// }
+void handle_log_command(char *subcommand) {
+    if (subcommand == NULL) {
+        display_history();
+    } else if (strcmp(subcommand, "execute") == 0) {
+        char *index_str = strtok(NULL, " ");
+        if (index_str != NULL) {
+            size_t index = strtoul(index_str, NULL, 10);
+            execute_command_from_log(index);
+        } else {
+            execute_command_from_log(SIZE_MAX);
+        }
+    } else if (strcmp(subcommand, "purge") == 0) {
+        purge_history();
+    } else {
+        printf("Unknown log subcommand. Available subcommands: execute, purge\n");
+    }
+}

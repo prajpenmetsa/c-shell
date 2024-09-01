@@ -1,7 +1,15 @@
-reveal
-exiy
-sleep
-hop
-sleep
-sleep
-reveal
+hop test
+hop ..
+hop test
+hop ..
+hop test
+log
+hop test
+hop test
+seek test
+seek -e -f
+seek -d -f
+seek -f test
+seek -d test
+seek -e -d test
+seek -e -f test
